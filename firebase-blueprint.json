@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile storing display name for polling rooms.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Display name shown in groups" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "JoinedRoom": {
+      "title": "JoinedRoom",
+      "description": "Reference to a polling room joined by a responder.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Responder UID" },
+        "roomId": { "type": "string", "description": "6-character room join code" },
+        "roomName": { "type": "string", "description": "Group name" },
+        "hostId": { "type": "string", "description": "Host UID" },
+        "hostName": { "type": "string", "description": "Host display name" },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when joined" }
+      },
+      "required": ["userId", "roomId", "roomName", "hostId", "hostName", "joinedAt"]
+    },
+    "PollRoom": {
+      "title": "PollRoom",
+      "description": "A live polling group hosted by a user in Server mode.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string", "description": "Host Firebase Auth UID" },
+        "hostName": { "type": "string", "description": "Host display name" },
+        "name": { "type": "string", "description": "Group name" },
+        "joinCode": { "type": "string", "description": "6-character uppercase join code" },
+        "activeQuestionId": { "type": "string", "description": "Document ID of current active question" },
+        "activeQuestionPrompt": { "type": "string", "description": "Text of current active question" },
+        "activeQuestionStatus": { "type": "string", "enum": ["open", "closed"], "description": "Status of active question" },
+        "activeQuestionCreatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of active question" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["hostId", "hostName", "name", "joinCode", "createdAt", "updatedAt"]
+    },
+    "RoomMember": {
+      "title": "RoomMember",
+      "description": "A responder connected to a polling room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "6-character room join code" },
+        "hostId": { "type": "string", "description": "Denormalized host UID" },
+        "userId": { "type": "string", "description": "Responder UID" },
+        "displayName": { "type": "string", "description": "Responder display name" },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when joined" }
+      },
+      "required": ["roomId", "hostId", "userId", "displayName", "joinedAt"]
+    },
+    "PollQuestion": {
+      "title": "PollQuestion",
+      "description": "A question or message broadcast by the host to group members.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent room ID" },
+        "hostId": { "type": "string", "description": "Host UID" },
+        "prompt": { "type": "string", "description": "Question text" },
+        "status": { "type": "string", "enum": ["open", "closed"], "description": "Whether voting is open or closed" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["roomId", "hostId", "prompt", "status", "createdAt", "updatedAt"]
+    },
+    "PollResponse": {
+      "title": "PollResponse",
+      "description": "A responder's Yes, No, or Maybe vote for a question.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent room ID" },
+        "questionId": { "type": "string", "description": "Parent question ID" },
+        "hostId": { "type": "string", "description": "Denormalized host UID" },
+        "responderId": { "type": "string", "description": "Responder UID" },
+        "responderName": { "type": "string", "description": "Responder display name" },
+        "choice": { "type": "string", "enum": ["yes", "no", "maybe"], "description": "Selected response choice" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["roomId", "questionId", "hostId", "responderId", "responderName", "choice", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document keyed by auth UID."
+    },
+    "/users/{userId}/joinedRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/JoinedRoom" },
+      "description": "Rooms joined by this user in Responder mode."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/PollRoom" },
+      "description": "Polling rooms created by users in Server mode."
+    },
+    "/rooms/{roomId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/RoomMember" },
+      "description": "Connected members in a polling room."
+    },
+    "/rooms/{roomId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/PollQuestion" },
+      "description": "Questions broadcast in a polling room."
+    },
+    "/rooms/{roomId}/questions/{questionId}/responses/{responderId}": {
+      "schema": { "$ref": "#/entities/PollResponse" },
+      "description": "Real-time Yes/No/Maybe responses to a question."
+    }
+  }
+}

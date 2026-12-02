@@ -1,0 +1,6 @@
+{
+  "name": "QuickPulse",
+  "description": "Real-time group polling app where anyone can switch between Host (Server) mode to broadcast questions and Member (Responder) mode to answer Yes, No, or Maybe with live results.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
